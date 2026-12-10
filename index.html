@@ -14,11 +14,23 @@
   <link rel="stylesheet" href="./styles/checkpoint.css" />
 </head>
 <body>
-  <!-- Discord Checkpoint 2 Official Background Music -->
+  <!-- Discord Checkpoint 2 Official Background Music & Custom SFX -->
   <audio id="checkpoint-bgm" src="./Checkpoint%202.mp3" loop preload="auto"></audio>
+  <audio id="sfx-select" src="./selectionbutton.mp3" preload="auto"></audio>
+  <audio id="sfx-back" src="./backbutton.mp3" preload="auto"></audio>
+  <audio id="sfx-trophy" src="./trophy.mp3" preload="auto"></audio>
 
   <!-- Fine-Grain Petrol-Cyan Bayer Dither Perimeter Vignette -->
   <canvas id="checkpoint-canvas" aria-hidden="true"></canvas>
+
+  <!-- ====================================================================
+       FULL-SCREEN CENTERED "MULAI" START GATE
+       ==================================================================== -->
+  <div class="cp-intro-gate" id="cp-intro-gate" role="dialog" aria-modal="true" aria-label="Mulai Checkpoint">
+    <button type="button" class="cp-start-main-btn" id="cp-intro-start-btn">
+      <span>MULAI</span>
+    </button>
+  </div>
 
   <!-- ====================================================================
        TOP CORNER CHROME: TOP-LEFT PIXEL DISCORD + TOP-RIGHT SHARP SQUARES
@@ -85,10 +97,10 @@
        ==================================================================== -->
   <main class="cp-stage" id="checkpoint-stage" aria-live="polite">
     <!-- ==================================================================
-         SLIDE 0: HAI SELIA.... INI AKHTAR (SCREENSHOT 2 SPLIT LAYOUT)
+         SLIDE 0: HAI SELIA.... INI AKHTAR (CENTERED OPENING)
          ================================================================== -->
     <section class="cp-slide is-active" data-slide="0" aria-label="Pembuka dari Akhtar">
-      <div class="cp-split">
+      <div class="cp-split is-centered">
         <div class="cp-col-text">
           <div class="cp-eyebrow stagger-1">
             <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
@@ -110,33 +122,6 @@
             </button>
           </div>
         </div>
-
-        <div class="cp-col-visual stagger-3">
-          <button
-            type="button"
-            class="cp-profile-card"
-            id="selia-profile-card"
-            title="Klik kartu profil Selia!"
-          >
-            <div class="cp-profile-chamber">
-              <span class="cp-monogram" id="selia-monogram">SL</span>
-              <span class="cp-chamber-sub" id="selia-status-chip">STATUS: SEMPRO CLEARED</span>
-            </div>
-            <div class="cp-profile-footer">
-              <span class="cp-card-title">Selia</span>
-              <div class="cp-card-stats">
-                <span class="cp-stat-item">
-                  <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="12 2 15.1 8.3 22 9.3 17 14.1 18.2 21 12 17.8 5.8 21 7 14.1 2 9.3 8.9 8.3 12 2"/></svg>
-                  <span>SEMPRO</span>
-                </span>
-                <span class="cp-stat-item">
-                  <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
-                  <span>FROM AKHTAR</span>
-                </span>
-              </div>
-            </div>
-          </button>
-        </div>
       </div>
     </section>
 
@@ -147,7 +132,7 @@
     <section class="cp-slide" data-slide="1" aria-label="Selamat sempro beres">
       <div class="cp-split visual-left">
         <div class="cp-col-visual stagger-2">
-          <div class="cp-cube-scene" id="sempro-cube-scene" role="button" tabindex="0" aria-label="Klik untuk memutar kubus 3D Sempro">
+          <div class="cp-cube-scene" id="sempro-cube-scene" aria-label="Kubus 3D Sempro">
             <div class="cp-cube-float">
               <div class="cp-cube" id="sempro-cube">
                 <div class="cp-cube-face cp-cube-face--front">
@@ -181,7 +166,6 @@
               </div>
             </div>
           </div>
-          <span class="cp-cube-caption">[ KLIK KUBUS BUAT PUTAR ]</span>
         </div>
 
         <div class="cp-col-text">
@@ -195,7 +179,7 @@
             <span>MILESTONE UNLOCKED</span>
           </div>
 
-          <div class="cp-pixel-stat stagger-2" data-pixel-stat="100%" aria-label="100%">100%</div>
+          <div class="cp-pixel-stat stagger-2" id="milestone-pixel-stat" data-pixel-stat="100%" aria-label="100%">100%</div>
 
           <p class="cp-prose stagger-3">
             Selamat ya akhirnya sempro-nya beres! I'm genuinely <span class="cp-tag">PROUD OF YOU</span>, dan terima kasih buat kamu sendiri yang udah berusaha banget sampai titik ini.
@@ -250,47 +234,48 @@
         </div>
 
         <div class="cp-col-visual stagger-3">
-          <div class="cp-rank-stack" role="group" aria-label="Tahapan perjalanan menuju sidang akhir">
-            <button type="button" class="cp-rank-card is-activated" data-quest-card>
-              <span class="cp-rank-badge">#1</span>
-              <div class="cp-rank-body">
-                <span class="cp-card-title">Sempro Beres!</span>
-                <div class="cp-card-stats">
-                  <span>✓ CLEARED</span>
-                  <span>★ MAX EFFORT</span>
-                </div>
-              </div>
-              <div class="cp-rank-thumb" aria-hidden="true">DONE</div>
-            </button>
+          <button
+            type="button"
+            class="cp-route-card"
+            id="route-progress-card"
+            aria-label="Progres perjalanan dari Sempro menuju Sidang Akhir"
+          >
+            <span class="cp-rank-badge">PROGRESS</span>
+            <span class="cp-route-pct" id="route-pct-label">15%</span>
 
-            <button type="button" class="cp-rank-card" id="rest-recharge-card" data-quest-card>
-              <span class="cp-rank-badge">#2</span>
-              <div class="cp-rank-body">
-                <span class="cp-card-title">Istirahat Sebentar</span>
-                <div class="cp-card-stats">
-                  <span id="rest-card-status">⚡ KLIK BUAT RECHARGE</span>
+            <div class="cp-route-arena">
+              <div class="cp-route-track-row">
+                <span class="cp-route-node is-start" aria-hidden="true">✓</span>
+                <div class="cp-route-rail" id="route-rail">
+                  <div class="cp-route-fill" id="route-fill"></div>
+                  <span class="cp-route-runner" id="route-runner" aria-hidden="true"></span>
                 </div>
+                <span class="cp-route-node is-goal" id="route-goal-node" aria-hidden="true">⚑</span>
               </div>
-              <div class="cp-rank-thumb" id="rest-card-thumb" aria-hidden="true">REST</div>
-            </button>
 
-            <button type="button" class="cp-rank-card" data-quest-card>
-              <span class="cp-rank-badge">#3</span>
-              <div class="cp-rank-body">
-                <span class="cp-card-title">Menuju Sidang Akhir</span>
-                <div class="cp-card-stats">
-                  <span>⚑ JANGAN BERHENTI</span>
+              <div class="cp-route-labels">
+                <div class="cp-route-end-meta">
+                  <span class="cp-route-end-title">Sempro</span>
+                  <span class="cp-route-end-sub">✓ BERES</span>
+                </div>
+                <div class="cp-route-end-meta is-right">
+                  <span class="cp-route-end-title">Sidang Akhir</span>
+                  <span class="cp-route-end-sub">⚑ FINAL GOAL</span>
                 </div>
               </div>
-              <div class="cp-rank-thumb" aria-hidden="true">GOAL</div>
-            </button>
-          </div>
+            </div>
+
+            <div class="cp-route-footer">
+              <span id="route-stage-label">→ MENUJU SIDANG AKHIR...</span>
+              <span>KEEP GOING</span>
+            </div>
+          </button>
         </div>
       </div>
     </section>
 
     <!-- ==================================================================
-         SLIDE 3: DOA & DAILY BUFFS BUAT SELIA (PIXEL 24/7 + #1/#2/#3 BUFFS)
+         SLIDE 3: DOA BUAT SELIA + VOLUMETRIC 3D ROTATING "24/7"
          ================================================================== -->
     <section class="cp-slide" data-slide="3" aria-label="Doa terbaik untuk Selia">
       <div class="cp-split">
@@ -299,10 +284,10 @@
             <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
               <polygon points="8 0 10.2 5.8 16 8 10.2 10.2 8 16 5.8 10.2 0 8 5.8 5.8 8 0" />
             </svg>
-            <span>PRAYERS &amp; DAILY BUFFS</span>
+            <span>PRAYERS &amp; WISHES</span>
           </div>
 
-          <div class="cp-pixel-stat stagger-2" data-pixel-stat="24/7" aria-label="24/7">24/7</div>
+          <h2 class="cp-wide-title stagger-2">ALWAYS PRAYING</h2>
 
           <p class="cp-prose stagger-3">
             Tetap jaga kesehatan, jangan terlalu keras sama diri sendiri, dan nikmati prosesnya ya. I always pray that you achieve everything you're dreaming of and become the exact person you've always wanted to be. I wish you nothing but the best, Selia. You're doing amazing, <span class="cp-tag">KEEP SHINING!</span>
@@ -310,43 +295,20 @@
         </div>
 
         <div class="cp-col-visual stagger-3">
-          <div class="cp-rank-stack" role="group" aria-label="Klik untuk mengaktifkan buff doa">
-            <button type="button" class="cp-rank-card" data-buff-card>
-              <span class="cp-rank-badge">#1</span>
-              <div class="cp-rank-body">
-                <span class="cp-card-title">Tetap Jaga Kesehatan</span>
-                <div class="cp-card-stats"><span class="buff-state-text">+ TAP TO EQUIP BUFF</span></div>
-              </div>
-              <div class="cp-rank-thumb" aria-hidden="true">HP+</div>
-            </button>
-
-            <button type="button" class="cp-rank-card" data-buff-card>
-              <span class="cp-rank-badge">#2</span>
-              <div class="cp-rank-body">
-                <span class="cp-card-title">Be Gentle to Yourself</span>
-                <div class="cp-card-stats"><span class="buff-state-text">+ TAP TO EQUIP BUFF</span></div>
-              </div>
-              <div class="cp-rank-thumb" aria-hidden="true">CALM</div>
-            </button>
-
-            <button type="button" class="cp-rank-card" data-buff-card>
-              <span class="cp-rank-badge">#3</span>
-              <div class="cp-rank-body">
-                <span class="cp-card-title">Nikmati Prosesnya</span>
-                <div class="cp-card-stats"><span class="buff-state-text">+ TAP TO EQUIP BUFF</span></div>
-              </div>
-              <div class="cp-rank-thumb" aria-hidden="true">SHINE</div>
-            </button>
+          <div class="cp-247-scene" id="prayer-247-scene" aria-label="24/7 3D">
+            <div class="cp-247-float">
+              <div class="cp-247-rotor" id="prayer-247-rotor"></div>
+            </div>
           </div>
         </div>
       </div>
     </section>
 
     <!-- ==================================================================
-         SLIDE 4: FAV PERSON PINNED NOTE (EXACT SCREENSHOT 2 LAYOUT)
+         SLIDE 4: FAV PERSON PINNED NOTE (CENTERED SINGLE-COLUMN)
          ================================================================== -->
     <section class="cp-slide" data-slide="4" aria-label="Pesan penutup dari Akhtar">
-      <div class="cp-split">
+      <div class="cp-split is-centered">
         <div class="cp-col-text">
           <div class="cp-eyebrow stagger-1">
             <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
@@ -358,7 +320,7 @@
           <div class="cp-pixel-stat stagger-2" data-pixel-stat="#01" aria-label="#01">#01</div>
 
           <p class="cp-prose stagger-3">
-            Banyak banget yang pengen aku sampein. You're still my <span class="cp-tag">FAV PERSON</span>, anw. Sukses terus buat kamu, aku, dan kita ya.
+            Banyak banget yang pengen aku sampein. You're still my <span class="cp-tag">FAV PERSON</span>, anw.
           </p>
 
           <div class="cp-chip-row stagger-4">
@@ -371,27 +333,6 @@
               <span aria-hidden="true">→</span>
             </button>
           </div>
-        </div>
-
-        <div class="cp-col-visual stagger-3">
-          <button
-            type="button"
-            class="cp-profile-card"
-            id="fav-person-card"
-            title="Klik kartu Fav Person!"
-          >
-            <div class="cp-profile-chamber">
-              <span class="cp-monogram" style="font-size: 2.35rem;">SL × AK</span>
-              <span class="cp-chamber-sub" id="fav-card-chip">STILL MY FAV PERSON</span>
-            </div>
-            <div class="cp-profile-footer">
-              <span class="cp-card-title">Kamu, Aku, dan Kita</span>
-              <div class="cp-card-stats">
-                <span>♥ FAV #1</span>
-                <span>★ SUKSES TERUS</span>
-              </div>
-            </div>
-          </button>
         </div>
       </div>
     </section>

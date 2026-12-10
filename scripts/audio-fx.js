@@ -1,26 +1,39 @@
 /* ==========================================================================
-   DISCORD CHECKPOINT // "Checkpoint 2.mp3" BGM + TACTILE WEB AUDIO SFX ENGINE
-   Plays ./Checkpoint%202.mp3 seamlessly with smart autoplay/gesture unlock
-   and unified mute control alongside subtle Discord UI chimes.
+   DISCORD CHECKPOINT // OFFICIAL BGM + CUSTOM MP3 SFX ENGINE
+   - BGM: ./Checkpoint%202.mp3
+   - Select / Forward / Interact: ./selectionbutton.mp3
+   - Back / Close / Reset: ./backbutton.mp3
+   - Medal Reveal ("YOU GOT A MEDAL!"): ./trophy.mp3
    ========================================================================== */
 
 (function () {
   class CheckpointAudio {
     constructor() {
-      this.ctx = null;
       this.muted = false;
       this.bgm = null;
-      this.targetVolume = 0.46;
+      this.targetVolume = 0.36;
       this.fadeTimer = null;
+      this.duckTimer = null;
+
+      this.pools = {
+        select: [],
+        back: [],
+        trophy: []
+      };
+      this.poolIdx = {
+        select: 0,
+        back: 0,
+        trophy: 0
+      };
 
       if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', () => this.initBgm());
+        document.addEventListener('DOMContentLoaded', () => this.init());
       } else {
-        this.initBgm();
+        this.init();
       }
     }
 
-    initBgm() {
+    init() {
       this.bgm = document.getElementById('checkpoint-bgm');
       if (!this.bgm) {
         this.bgm = new Audio('./Checkpoint%202.mp3');
@@ -29,40 +42,62 @@
       }
       this.bgm.volume = 0.01;
 
-      // Attempt immediate playback on load
-      this.playBgm();
+      this.buildPool('select', './selectionbutton.mp3', 4, 0.88);
+      this.buildPool('back', './backbutton.mp3', 3, 0.88);
+      this.buildPool('trophy', './trophy.mp3', 2, 0.98);
+    }
 
-      // Fallback unlock on first user interaction anywhere (excluding sound toggle button itself)
-      const unlockOnGesture = (e) => {
-        if (e && e.target && e.target.closest && e.target.closest('#sound-toggle-btn')) {
-          return;
-        }
-        if (!this.muted && this.bgm && this.bgm.paused) {
-          this.playBgm();
-        }
-        if (this.bgm && !this.bgm.paused) {
-          window.removeEventListener('click', unlockOnGesture);
-          window.removeEventListener('keydown', unlockOnGesture);
-          window.removeEventListener('touchstart', unlockOnGesture);
-        }
-      };
+    buildPool(key, src, size, volume) {
+      const list = [];
+      for (let i = 0; i < size; i++) {
+        const a = new Audio(src);
+        a.preload = 'auto';
+        a.volume = volume;
+        list.push(a);
+      }
+      this.pools[key] = list;
+    }
 
-      window.addEventListener('click', unlockOnGesture, { passive: true });
-      window.addEventListener('keydown', unlockOnGesture, { passive: true });
-      window.addEventListener('touchstart', unlockOnGesture, { passive: true });
+    playFromPool(key) {
+      if (this.muted) return;
+      const pool = this.pools[key];
+      if (!pool || !pool.length) return;
+
+      const idx = this.poolIdx[key] % pool.length;
+      this.poolIdx[key] = (idx + 1) % pool.length;
+
+      const clip = pool[idx];
+      try {
+        clip.currentTime = 0;
+      } catch (_) {}
+      const p = clip.play();
+      if (p && typeof p.catch === 'function') {
+        p.catch(() => {});
+      }
+    }
+
+    startFromGate() {
+      this.muted = false;
+      if (!this.bgm) this.init();
+      this.playSelect();
+
+      if (this.bgm) {
+        this.bgm.muted = false;
+        this.bgm.volume = 0.12;
+        const p = this.bgm.play();
+        if (p && typeof p.then === 'function') {
+          p.then(() => this.fadeInBgm()).catch(() => {});
+        } else {
+          this.fadeInBgm();
+        }
+      }
     }
 
     playBgm() {
       if (this.muted || !this.bgm) return;
       const playPromise = this.bgm.play();
       if (playPromise && typeof playPromise.then === 'function') {
-        playPromise
-          .then(() => {
-            this.fadeInBgm();
-          })
-          .catch(() => {
-            // Autoplay prevented before first gesture; unlockOnGesture will trigger it seamlessly
-          });
+        playPromise.then(() => this.fadeInBgm()).catch(() => {});
       } else {
         this.fadeInBgm();
       }
@@ -71,7 +106,7 @@
     fadeInBgm() {
       if (!this.bgm) return;
       if (this.fadeTimer) clearInterval(this.fadeTimer);
-      let vol = Math.max(0.04, this.bgm.volume || 0.04);
+      let vol = Math.max(0.08, this.bgm.volume || 0.08);
       if (vol >= this.targetVolume) {
         this.bgm.volume = this.targetVolume;
         return;
@@ -82,139 +117,93 @@
           clearInterval(this.fadeTimer);
           return;
         }
-        vol = Math.min(this.targetVolume, vol + 0.035);
+        vol = Math.min(this.targetVolume, vol + 0.04);
         this.bgm.volume = vol;
         if (vol >= this.targetVolume) {
           clearInterval(this.fadeTimer);
         }
-      }, 45);
+      }, 40);
     }
 
-    ensureContext() {
-      if (this.muted) return null;
-      if (!this.ctx) {
-        const AudioCtx = window.AudioContext || window.webkitAudioContext;
-        if (!AudioCtx) return null;
-        this.ctx = new AudioCtx();
-      }
-      if (this.ctx.state === 'suspended') {
-        this.ctx.resume().catch(() => {});
-      }
-      return this.ctx;
+    duckBgmBriefly(duckVol = 0.2, holdMs = 2400) {
+      if (!this.bgm || this.muted || this.bgm.paused) return;
+      if (this.fadeTimer) clearInterval(this.fadeTimer);
+      if (this.duckTimer) clearTimeout(this.duckTimer);
+      this.bgm.volume = duckVol;
+      this.duckTimer = setTimeout(() => {
+        if (!this.muted && this.bgm && !this.bgm.paused) {
+          this.fadeInBgm();
+        }
+      }, holdMs);
     }
 
     toggleMute() {
-      // If not muted yet, but autoplay blocked BGM so far, clicking the speaker starts BGM!
       if (!this.muted && this.bgm && this.bgm.paused) {
         this.playBgm();
-        this.playPop(1.1);
+        this.playSelect();
         return false;
       }
 
       this.muted = !this.muted;
       if (this.muted) {
         if (this.fadeTimer) clearInterval(this.fadeTimer);
+        if (this.duckTimer) clearTimeout(this.duckTimer);
         if (this.bgm) this.bgm.pause();
       } else {
+        this.playSelect();
         if (this.bgm) {
-          this.bgm.volume = 0.08;
+          this.bgm.volume = 0.1;
           this.playBgm();
         }
-        this.playPop(1.1);
       }
       return this.muted;
     }
 
-    tone({ freq = 440, endFreq = null, type = 'sine', duration = 0.12, gain = 0.065, delay = 0 }) {
-      const ctx = this.ensureContext();
-      if (!ctx) return;
-
-      const now = ctx.currentTime + delay;
-      const osc = ctx.createOscillator();
-      const amp = ctx.createGain();
-
-      osc.type = type;
-      osc.frequency.setValueAtTime(freq, now);
-      if (endFreq !== null) {
-        osc.frequency.exponentialRampToValueAtTime(Math.max(20, endFreq), now + duration);
-      }
-
-      amp.gain.setValueAtTime(0.0001, now);
-      amp.gain.linearRampToValueAtTime(gain, now + 0.012);
-      amp.gain.exponentialRampToValueAtTime(0.0001, now + duration);
-
-      osc.connect(amp);
-      amp.connect(ctx.destination);
-
-      osc.start(now);
-      osc.stop(now + duration + 0.02);
+    // Semantic SFX Triggers
+    playSelect() {
+      this.playFromPool('select');
     }
 
+    playBack() {
+      this.playFromPool('back');
+    }
+
+    playTrophy() {
+      this.duckBgmBriefly(0.15, 2400);
+      this.playFromPool('trophy');
+    }
+
+    // Aliases mapped cleanly to the 3 official MP3 SFX files
     playStep(forward = true) {
-      this.tone({
-        freq: forward ? 390 : 330,
-        endFreq: forward ? 520 : 270,
-        type: 'triangle',
-        duration: 0.085,
-        gain: 0.045
-      });
+      if (forward) {
+        this.playSelect();
+      } else {
+        this.playBack();
+      }
     }
 
-    playPop(mult = 1) {
-      this.tone({
-        freq: 460 * mult,
-        endFreq: 690 * mult,
-        type: 'sine',
-        duration: 0.08,
-        gain: 0.05
-      });
+    playPop() {
+      this.playSelect();
     }
 
     playBuff() {
-      this.tone({ freq: 523.25, type: 'triangle', duration: 0.13, gain: 0.05, delay: 0 });
-      this.tone({ freq: 659.25, type: 'triangle', duration: 0.17, gain: 0.055, delay: 0.055 });
+      this.playSelect();
     }
 
     playHeart() {
-      this.tone({ freq: 587.33, type: 'sine', duration: 0.13, gain: 0.055, delay: 0 });
-      this.tone({ freq: 783.99, type: 'sine', duration: 0.2, gain: 0.06, delay: 0.06 });
+      this.playSelect();
     }
 
-    playBoxTap(tapCount) {
-      const base = 190 + tapCount * 55;
-      this.tone({
-        freq: base,
-        endFreq: base * 0.65,
-        type: 'triangle',
-        duration: 0.11,
-        gain: 0.08
-      });
-      this.tone({
-        freq: 420 + tapCount * 110,
-        endFreq: 560 + tapCount * 120,
-        type: 'sine',
-        duration: 0.09,
-        gain: 0.045,
-        delay: 0.03
-      });
+    playBoxTap() {
+      this.playSelect();
     }
 
     playMedalFanfare() {
-      const notes = [523.25, 659.25, 783.99, 987.77, 1174.66];
-      notes.forEach((freq, idx) => {
-        this.tone({
-          freq,
-          type: idx === notes.length - 1 ? 'triangle' : 'sine',
-          duration: idx === notes.length - 1 ? 0.45 : 0.2,
-          gain: idx === notes.length - 1 ? 0.075 : 0.055,
-          delay: idx * 0.068
-        });
-      });
+      this.playTrophy();
     }
 
     playClink() {
-      this.tone({ freq: 1318.5, endFreq: 1396.9, type: 'sine', duration: 0.22, gain: 0.05 });
-      this.tone({ freq: 1975.5, type: 'sine', duration: 0.28, gain: 0.03, delay: 0.03 });
+      this.playSelect();
     }
   }
 

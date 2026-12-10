@@ -41,6 +41,100 @@ body {
 }
 
 /* ==========================================================================
+   FULL-SCREEN CENTERED INTRO STATUS & START ("MULAI") GATE
+   ========================================================================== */
+.cp-intro-gate {
+  position: fixed;
+  inset: 0;
+  z-index: 35;
+  background: rgba(3, 8, 11, 0.82);
+  backdrop-filter: blur(7px);
+  -webkit-backdrop-filter: blur(7px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+}
+
+.cp-intro-gate.is-closing {
+  pointer-events: none;
+  animation: introGateZoomOutBlur 340ms var(--ease-zoom-out) forwards;
+}
+
+.cp-intro-gate.is-hidden {
+  display: none;
+}
+
+.cp-start-main-btn {
+  appearance: none;
+  border-radius: 0;
+  border: 1px solid var(--cp-cyan-bright);
+  background: var(--cp-cyan-core);
+  color: var(--cp-ink-dark);
+  box-shadow: 4px 4px 0 var(--cp-petrol-700);
+  font-family: var(--font-mono);
+  font-size: 1rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  padding: 14px 42px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  animation: modalSpringPop 420ms var(--ease-zoom-in) backwards;
+  transition:
+    transform var(--dur-micro) var(--spring-tactile),
+    box-shadow var(--dur-micro) var(--spring-tactile),
+    background-color 150ms ease;
+}
+
+.cp-start-main-btn:hover {
+  background: var(--cp-cyan-bright);
+  transform: translate(-2px, -2.5px) scale(1.04);
+  box-shadow: 6px 6px 0 var(--cp-cyan-muted);
+}
+
+.cp-start-main-btn:active {
+  transform: translate(2px, 2px) scale(0.96);
+  box-shadow: 1px 1px 0 var(--cp-petrol-700);
+  transition-duration: var(--dur-press);
+}
+
+.cp-start-main-btn:focus-visible {
+  outline: 2px solid var(--cp-white);
+  outline-offset: 3px;
+}
+
+.cp-audio-note {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.05em;
+  color: var(--cp-cyan-muted);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* Single-Column Centered Slide Variant (for Slide 4 without side card) */
+.cp-split.is-centered {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.cp-split.is-centered .cp-col-text {
+  align-items: center;
+  text-align: center;
+  max-width: 580px;
+}
+
+.cp-split.is-centered .cp-chip-row {
+  justify-content: center;
+}
+
+/* ==========================================================================
    CORNER HUD CHROME (EXACT REFERENCE POSITIONS & SHARP 1PX SQUARES)
    ========================================================================== */
 .cp-topbar,
@@ -207,24 +301,34 @@ body {
   max-width: 980px;
   margin: 0 auto;
   padding: 12px 36px;
-  display: flex;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
   align-items: center;
-  justify-content: center;
+  justify-items: center;
 }
 
 .cp-slide {
   display: none;
+  grid-area: 1 / 1;
   width: 100%;
 }
 
 .cp-slide.is-active {
   display: block;
-  animation: slideBounceIn var(--dur-enter) var(--spring-whisper) backwards;
 }
 
-.cp-slide.is-exiting {
+/* Phase 1: Outgoing Zooms Out + Motion Blur */
+.cp-slide.is-exiting-zoom {
   display: block;
-  animation: slideQuickOut var(--dur-exit) var(--ease-out-crisp) forwards;
+  pointer-events: none;
+  will-change: transform, opacity, filter;
+  animation: slideZoomOutBlur var(--dur-exit) var(--ease-zoom-out) forwards;
+}
+
+/* Phase 2: Incoming Zooms In + Motion Blur Clears + Fades In */
+.cp-slide.is-entering-zoom {
+  will-change: transform, opacity, filter;
+  animation: slideZoomInBlur var(--dur-enter) var(--ease-zoom-in) 125ms backwards;
 }
 
 /* Two-Column Asymmetric Split Grid (Matches All 3 Reference Screenshots) */
@@ -256,18 +360,18 @@ body {
   width: 100%;
 }
 
-/* Staggered Subtle Spring Entrances */
-.cp-slide.is-active .stagger-1 {
-  animation: itemBounceUp 360ms var(--spring-whisper) 35ms backwards;
+/* Staggered Smooth Zoom-In + Motion Blur Focus Settle */
+.cp-slide.is-entering-zoom .stagger-1 {
+  animation: itemZoomBlurIn 420ms var(--ease-zoom-in) 145ms backwards;
 }
-.cp-slide.is-active .stagger-2 {
-  animation: itemBounceUp 390ms var(--spring-whisper) 85ms backwards;
+.cp-slide.is-entering-zoom .stagger-2 {
+  animation: itemZoomBlurIn 440ms var(--ease-zoom-in) 185ms backwards;
 }
-.cp-slide.is-active .stagger-3 {
-  animation: itemBounceUp 420ms var(--spring-whisper) 135ms backwards;
+.cp-slide.is-entering-zoom .stagger-3 {
+  animation: itemZoomBlurIn 460ms var(--ease-zoom-in) 225ms backwards;
 }
-.cp-slide.is-active .stagger-4 {
-  animation: itemBounceUp 450ms var(--spring-whisper) 185ms backwards;
+.cp-slide.is-entering-zoom .stagger-4 {
+  animation: itemZoomBlurIn 480ms var(--ease-zoom-in) 265ms backwards;
 }
 
 /* ==========================================================================
@@ -545,6 +649,198 @@ body {
 }
 
 /* ==========================================================================
+   SLIDE 2 COMPONENT: PROGRESSIVE ROUTE LINE (SEMPRO -> SIDANG AKHIR)
+   ========================================================================== */
+.cp-route-card {
+  appearance: none;
+  padding: 0;
+  text-align: left;
+  width: 100%;
+  max-width: 406px;
+  border-radius: 0;
+  border: 1px solid var(--cp-cyan-core);
+  background: var(--cp-cyan-fill);
+  box-shadow: 5px 5px 0 rgba(92, 225, 230, 0.28);
+  color: var(--cp-white);
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  overflow: hidden;
+  transition:
+    transform var(--dur-micro) var(--spring-tactile),
+    box-shadow var(--dur-micro) var(--spring-tactile),
+    border-color 160ms ease;
+}
+
+.cp-route-card:hover {
+  transform: translate(-2px, -2.5px) scale(1.015);
+  border-color: var(--cp-cyan-bright);
+  box-shadow: 7px 7px 0 rgba(92, 225, 230, 0.42);
+}
+
+.cp-route-card:active {
+  transform: translate(1px, 1px) scale(0.985);
+  transition-duration: var(--dur-press);
+}
+
+.cp-route-pct {
+  position: absolute;
+  top: 10px;
+  right: 16px;
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  color: var(--cp-cyan-bright);
+}
+
+.cp-route-arena {
+  width: 100%;
+  padding: 46px 24px 26px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.cp-route-track-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0;
+  width: 100%;
+  position: relative;
+}
+
+.cp-route-node {
+  width: 38px;
+  height: 38px;
+  border: 1.5px solid var(--cp-cyan-core);
+  background: var(--cp-obsidian);
+  color: var(--cp-cyan-core);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-mono);
+  font-size: 0.95rem;
+  font-weight: 800;
+  flex-shrink: 0;
+  position: relative;
+  z-index: 2;
+  transition:
+    transform var(--dur-micro) var(--spring-tactile),
+    background-color 180ms ease,
+    border-color 180ms ease,
+    color 180ms ease,
+    box-shadow 180ms ease;
+}
+
+.cp-route-node.is-start {
+  background: var(--cp-cyan-core);
+  color: var(--cp-ink-dark);
+  box-shadow: 0 0 14px rgba(92, 225, 230, 0.45);
+}
+
+.cp-route-node.is-goal.is-reached {
+  background: var(--cp-gold-400);
+  border-color: var(--cp-gold-200);
+  color: #140d00;
+  transform: scale(1.1);
+  box-shadow: 0 0 18px rgba(251, 191, 36, 0.55);
+}
+
+.cp-route-rail {
+  flex: 1;
+  height: 8px;
+  background: rgba(3, 12, 16, 0.9);
+  border-top: 1px solid var(--cp-cyan-border-dim);
+  border-bottom: 1px solid var(--cp-cyan-border-dim);
+  position: relative;
+  z-index: 1;
+  background-image: repeating-linear-gradient(
+    to right,
+    transparent 0px,
+    transparent 11px,
+    rgba(92, 225, 230, 0.16) 11px,
+    rgba(92, 225, 230, 0.16) 12px
+  );
+}
+
+.cp-route-fill {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, var(--cp-cyan-core), var(--cp-cyan-bright));
+  box-shadow: 0 0 12px rgba(92, 225, 230, 0.55);
+  transform-origin: left center;
+  transform: scaleX(0.15);
+  will-change: transform;
+}
+
+.cp-route-runner {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  width: 14px;
+  height: 14px;
+  margin-top: -7px;
+  margin-left: -7px;
+  background: var(--cp-gold-400);
+  border: 2px solid var(--cp-white);
+  box-shadow: 0 0 12px rgba(251, 191, 36, 0.8);
+  z-index: 3;
+  will-change: transform;
+}
+
+.cp-route-labels {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+}
+
+.cp-route-end-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.cp-route-end-meta.is-right {
+  text-align: right;
+  align-items: flex-end;
+}
+
+.cp-route-end-title {
+  font-family: var(--font-sans);
+  font-size: 1.02rem;
+  font-weight: 700;
+  color: var(--cp-white);
+}
+
+.cp-route-end-sub {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  color: var(--cp-cyan-core);
+}
+
+.cp-route-footer {
+  width: 100%;
+  padding: 13px 20px;
+  background: var(--cp-petrol-900);
+  border-top: 1px solid rgba(92, 225, 230, 0.2);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: var(--cp-cyan-core);
+}
+
+/* ==========================================================================
    SCREENSHOT 3 COMPONENT: RANKED STACKED CARDS (#1, #2, #3 CHAMFERED)
    ========================================================================== */
 .cp-rank-stack {
@@ -642,6 +938,89 @@ body {
 }
 
 /* ==========================================================================
+   SLIDE 3 COMPONENT: VOLUMETRIC EXTRUDED 3D ROTATING "24/7" SCULPTURE
+   ========================================================================== */
+.cp-247-scene {
+  width: 280px;
+  height: 220px;
+  perspective: 820px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  position: relative;
+}
+
+.cp-247-float {
+  animation: gentleFloat 3.2s ease-in-out infinite;
+  transform-style: preserve-3d;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.cp-247-rotor {
+  width: 224px;
+  height: 86px;
+  position: relative;
+  transform-style: preserve-3d;
+  animation: spin3d247 9.5s linear infinite;
+}
+
+.cp-247-slice {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  backface-visibility: visible;
+}
+
+.cp-247-slice svg {
+  width: 100%;
+  height: auto;
+  display: block;
+  shape-rendering: crispEdges;
+}
+
+.cp-247-slice.is-front {
+  filter: drop-shadow(0 0 14px rgba(103, 242, 250, 0.38));
+}
+
+.cp-247-orbit {
+  position: absolute;
+  width: 256px;
+  height: 132px;
+  left: 50%;
+  top: 50%;
+  margin-left: -128px;
+  margin-top: -66px;
+  border: 1px solid rgba(92, 225, 230, 0.32);
+  pointer-events: none;
+  transform: translateZ(0px);
+}
+
+.cp-247-orbit::before,
+.cp-247-orbit::after {
+  content: '';
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  background: var(--cp-gold-400);
+}
+
+.cp-247-orbit::before {
+  top: -4px;
+  left: -4px;
+}
+
+.cp-247-orbit::after {
+  bottom: -4px;
+  right: -4px;
+}
+
+/* ==========================================================================
    SCREENSHOT 1 COMPONENT: INTERACTIVE 3D ISOMETRIC WIREFRAME CUBE
    ========================================================================== */
 .cp-cube-scene {
@@ -663,8 +1042,7 @@ body {
   height: 148px;
   position: relative;
   transform-style: preserve-3d;
-  transform: rotateX(-24deg) rotateY(-34deg) rotateZ(4deg);
-  transition: transform 520ms var(--spring-tactile);
+  animation: cubeAutoSpin 10.5s linear infinite;
 }
 
 .cp-cube-face {
@@ -975,21 +1353,53 @@ body {
   100% { opacity: 1; transform: scale(1) translateY(0); }
 }
 
-@keyframes slideBounceIn {
-  0% { opacity: 0; transform: translateY(14px) scale(0.984); }
-  70% { opacity: 1; transform: translateY(-2px) scale(1.005); }
-  100% { opacity: 1; transform: translateY(0) scale(1); }
+/* Outgoing slide recedes away with motion blur */
+@keyframes slideZoomOutBlur {
+  0% {
+    opacity: 1;
+    transform: scale(1);
+    filter: blur(0px);
+  }
+  45% {
+    opacity: 0.68;
+    filter: blur(6px);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(0.78);
+    filter: blur(13px);
+  }
 }
 
-@keyframes slideQuickOut {
-  0% { opacity: 1; transform: translateY(0) scale(1); }
-  100% { opacity: 0; transform: translateY(-8px) scale(0.986); }
+/* Incoming slide ("halaman yang mau ditampilkan") ZOOMS OUT from 1.24x -> 1.0x with motion blur + fade in */
+@keyframes slideZoomInBlur {
+  0% {
+    opacity: 0;
+    transform: scale(1.24);
+    filter: blur(15px);
+  }
+  50% {
+    opacity: 0.9;
+    filter: blur(4px);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+    filter: blur(0px);
+  }
 }
 
-@keyframes itemBounceUp {
-  0% { opacity: 0; transform: translateY(10px) scale(0.986); }
-  72% { opacity: 1; transform: translateY(-1.5px) scale(1.004); }
-  100% { opacity: 1; transform: translateY(0) scale(1); }
+@keyframes itemZoomBlurIn {
+  0% {
+    opacity: 0;
+    transform: scale(1.09);
+    filter: blur(6px);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+    filter: blur(0px);
+  }
 }
 
 @keyframes chipMicroPop {
@@ -1001,6 +1411,16 @@ body {
 @keyframes gentleFloat {
   0%, 100% { transform: translateY(0px); }
   50% { transform: translateY(-5px); }
+}
+
+@keyframes cubeAutoSpin {
+  0% { transform: rotateX(-24deg) rotateY(-34deg) rotateZ(4deg); }
+  100% { transform: rotateX(-24deg) rotateY(326deg) rotateZ(4deg); }
+}
+
+@keyframes spin3d247 {
+  0% { transform: rotateX(-14deg) rotateY(-28deg) rotateZ(-2deg); }
+  100% { transform: rotateX(-14deg) rotateY(332deg) rotateZ(-2deg); }
 }
 
 @keyframes giftShakeSoft {
@@ -1038,14 +1458,29 @@ body {
 }
 
 @keyframes modalSpringPop {
-  0% { opacity: 0; transform: translateY(14px) scale(0.965); }
-  70% { opacity: 1; transform: translateY(-2px) scale(1.006); }
-  100% { opacity: 1; transform: translateY(0) scale(1); }
+  0% { opacity: 0; transform: scale(0.88); filter: blur(8px); }
+  100% { opacity: 1; transform: scale(1); filter: blur(0px); }
+}
+
+@keyframes introGateZoomOutBlur {
+  0% { opacity: 1; transform: scale(1); filter: blur(0px); }
+  100% { opacity: 0; transform: scale(0.77); filter: blur(13px); }
+}
+
+@keyframes statusPulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.45; transform: scale(0.86); }
 }
 
 /* ==========================================================================
    MOBILE & TABLET RESPONSIVENESS
    ========================================================================== */
+@media (min-width: 821px) and (min-height: 620px) {
+  body {
+    overflow: hidden;
+  }
+}
+
 @media (max-width: 820px) {
   .cp-topbar,
   .cp-bottombar {

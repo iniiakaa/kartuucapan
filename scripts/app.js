@@ -9,7 +9,10 @@
   let isTransitioning = false;
   let giftTapCount = 0;
   let medalUnlocked = false;
-  let cubeSpinStep = 0;
+  let gateActive = true;
+
+  const introGate = document.getElementById('cp-intro-gate');
+  const introStartBtn = document.getElementById('cp-intro-start-btn');
 
   const slides = Array.from(document.querySelectorAll('.cp-slide'));
   const dots = Array.from(document.querySelectorAll('.cp-dot-btn'));
@@ -22,21 +25,24 @@
   const iconSoundOff = document.getElementById('icon-sound-off');
 
   const startCheckpointBtn = document.getElementById('start-checkpoint-btn');
-  const seliaProfileCard = document.getElementById('selia-profile-card');
-  const seliaStatusChip = document.getElementById('selia-status-chip');
 
   const semproCubeScene = document.getElementById('sempro-cube-scene');
-  const semproCube = document.getElementById('sempro-cube');
+  const milestonePixelStat = document.getElementById('milestone-pixel-stat');
 
-  const restRechargeCard = document.getElementById('rest-recharge-card');
-  const restCardStatus = document.getElementById('rest-card-status');
-  const restCardThumb = document.getElementById('rest-card-thumb');
+  const routeProgressCard = document.getElementById('route-progress-card');
+  const routeRail = document.getElementById('route-rail');
+  const routeFill = document.getElementById('route-fill');
+  const routeRunner = document.getElementById('route-runner');
+  const routeGoalNode = document.getElementById('route-goal-node');
+  const routePctLabel = document.getElementById('route-pct-label');
+  const routeStageLabel = document.getElementById('route-stage-label');
+
+  const prayer247Scene = document.getElementById('prayer-247-scene');
+  const prayer247Rotor = document.getElementById('prayer-247-rotor');
 
   const heartPinBtn = document.getElementById('heart-pin-btn');
   const heartPinLabel = document.getElementById('heart-pin-label');
   const gotoGiftBtn = document.getElementById('goto-gift-btn');
-  const favPersonCard = document.getElementById('fav-person-card');
-  const favCardChip = document.getElementById('fav-card-chip');
 
   const giftStage = document.getElementById('gift-stage');
   const giftBoxBtn = document.getElementById('gift-box-btn');
@@ -101,17 +107,32 @@
       window.checkpointAudio.playStep(forward);
     }
 
-    outgoing.classList.remove('is-active');
-    outgoing.classList.add('is-exiting');
+    // Phase 1: Outgoing zooms out with motion blur
+    outgoing.classList.remove('is-active', 'is-entering-zoom');
+    outgoing.classList.add('is-exiting-zoom');
+
+    // Phase 2: Incoming zooms in from blur into sharp focus
+    incoming.classList.remove('is-exiting-zoom', 'is-entering-zoom');
+    void incoming.offsetWidth;
+    incoming.classList.add('is-active', 'is-entering-zoom');
 
     currentSlide = targetIndex;
+    if (targetIndex === 1) {
+      animateMilestone80To100();
+    }
+    if (targetIndex === 2) {
+      routeStartTime = performance.now();
+    }
     updateHUD();
 
     setTimeout(() => {
-      outgoing.classList.remove('is-exiting');
-      incoming.classList.add('is-active');
+      outgoing.classList.remove('is-exiting-zoom');
+    }, 335);
+
+    setTimeout(() => {
+      incoming.classList.remove('is-entering-zoom');
       isTransitioning = false;
-    }, 135);
+    }, 760);
   }
 
   // Top-Left Pixel Discord Mark Easter Egg
@@ -132,7 +153,50 @@
     });
   });
 
+  // Centered Status & Start ("MULAI") Gate -> Automatically Starts Checkpoint 2 Audio
+  function launchCheckpointFromGate() {
+    if (!gateActive) return;
+    gateActive = false;
+
+    if (window.checkpointAudio) {
+      window.checkpointAudio.startFromGate();
+      soundBtn.setAttribute('aria-pressed', 'true');
+      iconSoundOn.style.display = 'block';
+      iconSoundOff.style.display = 'none';
+    }
+
+    burstAt(introStartBtn, 26, ['#5CE1E6', '#67F2FA', '#FBBF24', '#F3F8FA']);
+    introGate.classList.add('is-closing');
+
+    // Intro Gate zooms out + blurs while Slide 0 zooms in + unblurs into focus
+    const firstSlide = slides[0];
+    if (firstSlide) {
+      firstSlide.classList.remove('is-active', 'is-entering-zoom');
+      void firstSlide.offsetWidth;
+      firstSlide.classList.add('is-active', 'is-entering-zoom');
+      setTimeout(() => {
+        firstSlide.classList.remove('is-entering-zoom');
+      }, 760);
+    }
+
+    setTimeout(() => {
+      introGate.classList.add('is-hidden');
+      introGate.classList.remove('is-closing');
+    }, 350);
+  }
+
+  if (introStartBtn) {
+    introStartBtn.addEventListener('click', launchCheckpointFromGate);
+  }
+
   window.addEventListener('keydown', (e) => {
+    if (gateActive) {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        launchCheckpointFromGate();
+      }
+      return;
+    }
     if (letterModal.classList.contains('is-open')) {
       if (e.key === 'Escape') closeLetterModal();
       return;
@@ -150,37 +214,10 @@
     iconSoundOff.style.display = muted ? 'block' : 'none';
   });
 
-  // Slide 0: Interactive Selia Square Profile Card
-  const seliaStatuses = [
-    'STATUS: SEMPRO CLEARED',
-    'PROUD LEVEL: 1000%',
-    'KEEP SHINING, SELIA!',
-    'NEXT: SIDANG AKHIR'
-  ];
-  let statusIdx = 0;
-  seliaProfileCard.addEventListener('click', () => {
-    statusIdx = (statusIdx + 1) % seliaStatuses.length;
-    seliaStatusChip.textContent = seliaStatuses[statusIdx];
-    if (window.checkpointAudio) window.checkpointAudio.playPop(1 + statusIdx * 0.06);
-    burstAt(seliaProfileCard, 16, ['#5CE1E6', '#67F2FA', '#FBBF24']);
-  });
-
-  // Slide 1: Interactive 3D Isometric Wireframe Cube (Screenshot 1 Style)
-  function spinSemproCube() {
-    cubeSpinStep += 1;
-    const ry = -34 + cubeSpinStep * 90;
-    const rx = cubeSpinStep % 2 === 1 ? -18 : -24;
-    semproCube.style.transform = `rotateX(${rx}deg) rotateY(${ry}deg) rotateZ(4deg)`;
+  // Slide 1: Auto-Rotating 3D Isometric Cube (optional sparkle on click)
+  semproCubeScene.addEventListener('click', () => {
     if (window.checkpointAudio) window.checkpointAudio.playPop(1.05);
     burstAt(semproCubeScene, 16, ['#5CE1E6', '#FBBF24', '#67F2FA']);
-  }
-
-  semproCubeScene.addEventListener('click', spinSemproCube);
-  semproCubeScene.addEventListener('keydown', (e) => {
-    if (e.key === 'Enter' || e.key === ' ') {
-      e.preventDefault();
-      spinSemproCube();
-    }
   });
 
   // Slide 1: 5 Offset-Shadow Interactive Chips ([★ 1] [✓ 2] [♥ 3] [⚡ 4] [🎓 5])
@@ -199,71 +236,78 @@
     });
   });
 
-  // Slide 2: #1 / #2 / #3 Quest Cards + Rest Recharge Interaction
-  let recharged = false;
-  document.querySelectorAll('[data-quest-card]').forEach((card, idx) => {
-    card.addEventListener('click', () => {
-      if (card === restRechargeCard) {
-        recharged = !recharged;
-        card.classList.toggle('is-activated', recharged);
-        restCardStatus.textContent = recharged
-          ? '⚡ STAMINA 100% RESTORED!'
-          : '⚡ KLIK BUAT RECHARGE';
-        restCardThumb.textContent = recharged ? 'FULL' : 'REST';
-        if (window.checkpointAudio) {
-          recharged ? window.checkpointAudio.playBuff() : window.checkpointAudio.playPop(0.9);
+  // Slide 2: Progressive Animated Route Line (Sempro -> Sidang Akhir)
+  let routeStartTime = performance.now();
+  const ROUTE_CYCLE_MS = 4600;
+  const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  function renderRouteProgress(now) {
+    if (currentSlide === 2 && routeRail && routeFill && routeRunner) {
+      let prog = 0.68;
+      if (!prefersReduced) {
+        const elapsed = (now - routeStartTime) % ROUTE_CYCLE_MS;
+        if (elapsed < 3200) {
+          // Smooth ease-in-out travel from Sempro (0.08) -> Sidang Akhir (1.0)
+          const t = elapsed / 3200;
+          const eased = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+          prog = 0.08 + eased * 0.92;
+        } else if (elapsed < 4250) {
+          // Hold at Sidang Akhir (100%)
+          prog = 1;
+        } else {
+          // Quick clean fade-back to Sempro start
+          const r = (elapsed - 4250) / 350;
+          prog = 1 - r * 0.92;
         }
-        if (recharged) burstAt(card, 18, ['#5CE1E6', '#67F2FA', '#FBBF24']);
-      } else {
-        card.classList.toggle('is-activated');
-        if (window.checkpointAudio) window.checkpointAudio.playPop(0.95 + idx * 0.08);
-        burstAt(card, 12, ['#5CE1E6', '#67F2FA']);
       }
-    });
-  });
 
-  // Slide 3: #1 / #2 / #3 Equip-able Blessing Buff Cards
-  document.querySelectorAll('[data-buff-card]').forEach((card) => {
-    card.addEventListener('click', () => {
-      const equipped = card.classList.toggle('is-activated');
-      const stateEl = card.querySelector('.buff-state-text');
-      if (stateEl) {
-        stateEl.textContent = equipped ? '✓ BUFF EQUIPPED' : '+ TAP TO EQUIP BUFF';
-      }
-      if (equipped) {
-        if (window.checkpointAudio) window.checkpointAudio.playBuff();
-        burstAt(card, 16, ['#5CE1E6', '#FBBF24', '#F3F8FA']);
-      } else if (window.checkpointAudio) {
-        window.checkpointAudio.playPop(0.88);
-      }
-    });
-  });
+      const railW = routeRail.clientWidth || 260;
+      routeFill.style.transform = `scaleX(${prog.toFixed(3)})`;
+      routeRunner.style.transform = `translateX(${(prog * railW).toFixed(1)}px)`;
 
-  // Slide 4: Fav Person Pinned Message & Square Card
+      const pct = Math.round(prog * 100);
+      if (routePctLabel) routePctLabel.textContent = `${pct}%`;
+
+      const reached = prog >= 0.985;
+      if (routeGoalNode) routeGoalNode.classList.toggle('is-reached', reached);
+      if (routeStageLabel) {
+        routeStageLabel.textContent = reached
+          ? '★ SIDANG AKHIR ... YOU GOT THIS!'
+          : '→ MENUJU SIDANG AKHIR...';
+      }
+    }
+    requestAnimationFrame(renderRouteProgress);
+  }
+  requestAnimationFrame(renderRouteProgress);
+
+  if (routeProgressCard) {
+    routeProgressCard.addEventListener('click', () => {
+      routeStartTime = performance.now();
+      if (window.checkpointAudio) window.checkpointAudio.playBuff();
+      burstAt(routeProgressCard, 20, ['#5CE1E6', '#FBBF24', '#67F2FA']);
+    });
+  }
+
+  // Slide 3: Volumetric Extruded 3D Rotating "24/7" Sculpture
+  if (prayer247Scene) {
+    prayer247Scene.addEventListener('click', () => {
+      if (window.checkpointAudio) window.checkpointAudio.playPop(1.08);
+      burstAt(prayer247Scene, 18, ['#5CE1E6', '#FBBF24', '#67F2FA', '#F3F8FA']);
+    });
+  }
+
+  // Slide 4: Fav Person Pinned Message
   let isSavedHeart = false;
   heartPinBtn.addEventListener('click', () => {
     isSavedHeart = !isSavedHeart;
     heartPinBtn.classList.toggle('is-solid', isSavedHeart);
     heartPinLabel.textContent = isSavedHeart ? 'TERSIMPAN ✓' : 'SIMPAN PESAN';
     if (window.checkpointAudio) {
-      isSavedHeart ? window.checkpointAudio.playHeart() : window.checkpointAudio.playPop(0.9);
+      isSavedHeart ? window.checkpointAudio.playSelect() : window.checkpointAudio.playBack();
     }
     if (isSavedHeart) {
       burstAt(heartPinBtn, 20, ['#5CE1E6', '#FB7185', '#FBBF24']);
     }
-  });
-
-  const favNotes = [
-    'STILL MY FAV PERSON',
-    'KAMU, AKU, DAN KITA',
-    'PROUD OF YOU ALWAYS!'
-  ];
-  let favIdx = 0;
-  favPersonCard.addEventListener('click', () => {
-    favIdx = (favIdx + 1) % favNotes.length;
-    favCardChip.textContent = favNotes[favIdx];
-    if (window.checkpointAudio) window.checkpointAudio.playHeart();
-    burstAt(favPersonCard, 18, ['#5CE1E6', '#FB7185', '#FBBF24']);
   });
 
   // ==========================================================================
@@ -324,7 +368,7 @@
   });
 
   replayBoxBtn.addEventListener('click', () => {
-    if (window.checkpointAudio) window.checkpointAudio.playPop(0.95);
+    if (window.checkpointAudio) window.checkpointAudio.playBack();
     resetGiftBox();
   });
 
@@ -367,7 +411,7 @@
   }
 
   function closeLetterModal() {
-    if (window.checkpointAudio) window.checkpointAudio.playPop(0.88);
+    if (window.checkpointAudio) window.checkpointAudio.playBack();
     letterModal.classList.remove('is-open');
   }
 
@@ -378,39 +422,117 @@
     if (e.target === letterModal) closeLetterModal();
   });
 
-  // Exact Discord Checkpoint 9-row stepped pixel bitmap numeral renderer (matches "174" & "154")
+  // Exact Discord Checkpoint 9-row stepped pixel bitmap numeral renderer (complete 0-9)
   const PIXEL_GLYPHS = {
     '0': ['011110','110011','110011','110011','110011','110011','110011','110011','011110'],
     '1': ['0110','1110','0110','0110','0110','0110','0110','0110','0110'],
     '2': ['011110','110011','000011','000110','001100','011000','110000','110011','111111'],
+    '3': ['011110','110011','000011','000011','001110','000011','000011','110011','011110'],
     '4': ['110000','110000','110110','110110','110110','111111','000110','000110','000110'],
+    '5': ['111111','110000','110000','111110','000011','000011','000011','110011','011110'],
+    '6': ['011110','110011','110000','110000','111110','110011','110011','110011','011110'],
     '7': ['111111','110011','000011','000110','001100','001100','001100','001100','001100'],
+    '8': ['011110','110011','110011','110011','011110','110011','110011','110011','011110'],
+    '9': ['011110','110011','110011','110011','011111','000011','000011','110011','011110'],
     '/': ['00001','00011','00010','00110','00100','01100','01000','11000','10000'],
     '%': ['1100001','1100011','0000110','0001100','0001000','0011000','0110011','1100011','1000011'],
     '#': ['0110110','0110110','1111111','0110110','0110110','0110110','1111111','0110110','0110110']
   };
 
+  const PIXEL_STAT_STYLE =
+    'style="height: clamp(3.3rem, 7.2vw, 5.1rem); width: auto; display: block; shape-rendering: crispEdges;"';
+
+  let milestoneAnimFrame = null;
+  function animateMilestone80To100() {
+    if (!milestonePixelStat) return;
+    if (milestoneAnimFrame) cancelAnimationFrame(milestoneAnimFrame);
+    if (prefersReduced) {
+      milestonePixelStat.innerHTML = buildPixelSvgMarkup('100%', PIXEL_STAT_STYLE);
+      return;
+    }
+
+    let lastVal = -1;
+    const delayMs = 150;
+    const durationMs = 760;
+    const startTs = performance.now();
+
+    milestonePixelStat.innerHTML = buildPixelSvgMarkup('80%', PIXEL_STAT_STYLE);
+    lastVal = 80;
+
+    function step(now) {
+      const elapsed = now - startTs - delayMs;
+      if (elapsed < 0) {
+        milestoneAnimFrame = requestAnimationFrame(step);
+        return;
+      }
+      const t = Math.min(1, elapsed / durationMs);
+      // Fast progressive ease-out curve from 80 -> 100
+      const eased = 1 - Math.pow(1 - t, 2.4);
+      const val = Math.min(100, Math.round(80 + eased * 20));
+      if (val !== lastVal) {
+        lastVal = val;
+        milestonePixelStat.innerHTML = buildPixelSvgMarkup(`${val}%`, PIXEL_STAT_STYLE);
+      }
+      if (t < 1) {
+        milestoneAnimFrame = requestAnimationFrame(step);
+      }
+    }
+
+    milestoneAnimFrame = requestAnimationFrame(step);
+  }
+
+  function buildPixelSvgMarkup(text, styleAttr) {
+    let xCursor = 0;
+    const rects = [];
+    for (const ch of text) {
+      const grid = PIXEL_GLYPHS[ch];
+      if (!grid) continue;
+      const w = grid[0].length;
+      for (let r = 0; r < grid.length; r++) {
+        for (let c = 0; c < w; c++) {
+          if (grid[r][c] === '1') {
+            rects.push(`<rect x="${xCursor + c}" y="${r}" width="1.04" height="1.04" />`);
+          }
+        }
+      }
+      xCursor += w + 2;
+    }
+    const totalW = Math.max(1, xCursor - 2);
+    return `<svg viewBox="0 0 ${totalW} 9" fill="currentColor" aria-hidden="true" ${styleAttr}>${rects.join('')}</svg>`;
+  }
+
   function hydratePixelStats() {
     document.querySelectorAll('[data-pixel-stat]').forEach((el) => {
       const text = el.getAttribute('data-pixel-stat') || '';
-      let xCursor = 0;
-      const rects = [];
-      for (const ch of text) {
-        const grid = PIXEL_GLYPHS[ch];
-        if (!grid) continue;
-        const w = grid[0].length;
-        for (let r = 0; r < grid.length; r++) {
-          for (let c = 0; c < w; c++) {
-            if (grid[r][c] === '1') {
-              rects.push(`<rect x="${xCursor + c}" y="${r}" width="1.03" height="1.03" />`);
-            }
-          }
-        }
-        xCursor += w + 2;
-      }
-      const totalW = Math.max(1, xCursor - 2);
-      el.innerHTML = `<svg viewBox="0 0 ${totalW} 9" fill="currentColor" aria-hidden="true" style="height: clamp(3.3rem, 7.2vw, 5.1rem); width: auto; display: block; shape-rendering: crispEdges;">${rects.join('')}</svg>`;
+      el.innerHTML = buildPixelSvgMarkup(
+        text,
+        'style="height: clamp(3.3rem, 7.2vw, 5.1rem); width: auto; display: block; shape-rendering: crispEdges;"'
+      );
     });
+
+    // Build 15-slice volumetric 3D extruded "24/7" sculpture
+    if (prayer247Rotor) {
+      const svg247 = buildPixelSvgMarkup('24/7', '');
+      const slices = ['<div class="cp-247-orbit" aria-hidden="true"></div>'];
+      for (let z = -14; z <= 14; z += 2) {
+        let color = '#125E6E';
+        let extraClass = '';
+        if (z === 14) {
+          color = '#67F2FA';
+          extraClass = ' is-front';
+        } else if (z === -14) {
+          color = '#5CE1E6';
+        } else if (z === 12 || z === -12) {
+          color = '#FBBF24';
+        } else if (Math.abs(z) >= 8) {
+          color = '#1E8396';
+        }
+        slices.push(
+          `<div class="cp-247-slice${extraClass}" style="transform: translateZ(${z}px); color: ${color};">${svg247}</div>`
+        );
+      }
+      prayer247Rotor.innerHTML = slices.join('');
+    }
   }
 
   hydratePixelStats();

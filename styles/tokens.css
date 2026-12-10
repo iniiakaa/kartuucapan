@@ -42,15 +42,17 @@
   --font-mono: 'JetBrains Mono', ui-monospace, 'Cascadia Code', monospace;
   --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
 
-  /* Calibrated "Bounce Tipis" Spring Physics */
+  /* Calibrated Spring & Smooth Zoom Out -> Zoom In Motion Blur Tokens */
   --spring-whisper: cubic-bezier(0.22, 1.13, 0.36, 1);
   --spring-tactile: cubic-bezier(0.32, 1.28, 0.58, 1);
   --spring-reward: cubic-bezier(0.26, 1.34, 0.46, 1);
   --ease-out-crisp: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-zoom-out: cubic-bezier(0.42, 0, 0.25, 1);
+  --ease-zoom-in: cubic-bezier(0.25, 0.1, 0.2, 1);
 
   --dur-press: 85ms;
-  --dur-exit: 140ms;
+  --dur-exit: 320ms;
   --dur-micro: 230ms;
-  --dur-enter: 410ms;
+  --dur-enter: 490ms;
   --dur-reward: 620ms;
 }
