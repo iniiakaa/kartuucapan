@@ -1,0 +1,682 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Selia's Checkpoint ... From Akhtar</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=JetBrains+Mono:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Silkscreen:wght@400;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="./styles/tokens.css" />
+  <link rel="stylesheet" href="./styles/checkpoint.css" />
+</head>
+<body>
+  <!-- Discord Checkpoint 2 Official Background Music -->
+  <audio id="checkpoint-bgm" src="./Checkpoint%202.mp3" loop preload="auto"></audio>
+
+  <!-- Fine-Grain Petrol-Cyan Bayer Dither Perimeter Vignette -->
+  <canvas id="checkpoint-canvas" aria-hidden="true"></canvas>
+
+  <!-- ====================================================================
+       TOP CORNER CHROME: TOP-LEFT PIXEL DISCORD + TOP-RIGHT SHARP SQUARES
+       ==================================================================== -->
+  <header class="cp-topbar">
+    <button
+      type="button"
+      class="cp-discord-mark"
+      id="discord-logo-btn"
+      title="Selia's Discord Checkpoint"
+      aria-label="Discord Checkpoint Emblem"
+    >
+      <!-- Outlined Pixel-Tech Discord Clyde Mark (Matches Top-Left Reference) -->
+      <svg width="28" height="22" viewBox="0 0 28 22" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <path
+          d="M5 3H10L11 5H17L18 3H23L26 9V17L21 20L19 17H9L7 20L2 17V9L5 3Z"
+          stroke="currentColor"
+          stroke-width="1.5"
+          stroke-linejoin="miter"
+        />
+        <rect x="9" y="10" width="3" height="3.5" fill="currentColor" />
+        <rect x="16" y="10" width="3" height="3.5" fill="currentColor" />
+      </svg>
+    </button>
+
+    <div class="cp-top-actions">
+      <button
+        type="button"
+        class="cp-sq-btn"
+        id="sound-toggle-btn"
+        title="Toggle suara efek"
+        aria-label="Matikan atau nyalakan efek suara"
+        aria-pressed="true"
+      >
+        <svg id="icon-sound-on" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" aria-hidden="true">
+          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="currentColor"></polygon>
+          <path d="M15.5 8.5a5 5 0 0 1 0 7"></path>
+          <path d="M19 5a10 10 0 0 1 0 14"></path>
+        </svg>
+        <svg id="icon-sound-off" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" aria-hidden="true" style="display: none;">
+          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+          <line x1="22" y1="9" x2="16" y2="15"></line>
+          <line x1="16" y1="9" x2="22" y2="15"></line>
+        </svg>
+      </button>
+
+      <button
+        type="button"
+        class="cp-sq-btn"
+        id="open-letter-top-btn"
+        title="Baca surat lengkap dari Akhtar"
+        aria-label="Baca surat lengkap dari Akhtar"
+      >
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" aria-hidden="true">
+          <rect x="3" y="4" width="18" height="16"></rect>
+          <polyline points="3,6 12,13 21,6"></polyline>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- ====================================================================
+       FULL-SCREEN CENTER SPLIT STAGE (6 INTERACTIVE CHECKPOINT SLIDES)
+       ==================================================================== -->
+  <main class="cp-stage" id="checkpoint-stage" aria-live="polite">
+    <!-- ==================================================================
+         SLIDE 0: HAI SELIA.... INI AKHTAR (SCREENSHOT 2 SPLIT LAYOUT)
+         ================================================================== -->
+    <section class="cp-slide is-active" data-slide="0" aria-label="Pembuka dari Akhtar">
+      <div class="cp-split">
+        <div class="cp-col-text">
+          <div class="cp-eyebrow stagger-1">
+            <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+              <path d="M2 2h5v5H2V2zm7 0h5v5H9V2zM2 9h5v5H2V9zm7 3h5v2H9v-2z" />
+            </svg>
+            <span>SPECIAL CHECKPOINT</span>
+          </div>
+
+          <h1 class="cp-wide-title stagger-2">HAI SELIA....</h1>
+
+          <p class="cp-prose stagger-3">
+            haiii haiii iniii akhtar hehehehe....
+          </p>
+
+          <div class="cp-chip-row stagger-4">
+            <button type="button" class="cp-action-btn" id="start-checkpoint-btn">
+              <span>BUKA CHECKPOINT</span>
+              <span aria-hidden="true">→</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="cp-col-visual stagger-3">
+          <button
+            type="button"
+            class="cp-profile-card"
+            id="selia-profile-card"
+            title="Klik kartu profil Selia!"
+          >
+            <div class="cp-profile-chamber">
+              <span class="cp-monogram" id="selia-monogram">SL</span>
+              <span class="cp-chamber-sub" id="selia-status-chip">STATUS: SEMPRO CLEARED</span>
+            </div>
+            <div class="cp-profile-footer">
+              <span class="cp-card-title">Selia</span>
+              <div class="cp-card-stats">
+                <span class="cp-stat-item">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="12 2 15.1 8.3 22 9.3 17 14.1 18.2 21 12 17.8 5.8 21 7 14.1 2 9.3 8.9 8.3 12 2"/></svg>
+                  <span>SEMPRO</span>
+                </span>
+                <span class="cp-stat-item">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                  <span>FROM AKHTAR</span>
+                </span>
+              </div>
+            </div>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================================================================
+         SLIDE 1: SEMPRO BERES! (EXACT SCREENSHOT 1 SPLIT LAYOUT:
+         LEFT 3D ISOMETRIC CUBE + RIGHT PIXEL NUMERAL & 5 OFFSET CHIPS)
+         ================================================================== -->
+    <section class="cp-slide" data-slide="1" aria-label="Selamat sempro beres">
+      <div class="cp-split visual-left">
+        <div class="cp-col-visual stagger-2">
+          <div class="cp-cube-scene" id="sempro-cube-scene" role="button" tabindex="0" aria-label="Klik untuk memutar kubus 3D Sempro">
+            <div class="cp-cube-float">
+              <div class="cp-cube" id="sempro-cube">
+                <div class="cp-cube-face cp-cube-face--front">
+                  <svg width="54" height="54" viewBox="0 0 24 24" fill="none" stroke="#5CE1E6" stroke-width="1.8" aria-hidden="true">
+                    <path d="M22 10v6M2 10l10-5 10 5-10 5z" />
+                    <path d="M6 12v5c3 3 9 3 12 0v-5" />
+                  </svg>
+                  <span style="font-family: var(--font-pixel); font-size: 0.85rem; color: var(--cp-gold-400);">SEMPRO</span>
+                </div>
+                <div class="cp-cube-face cp-cube-face--top">
+                  <svg width="48" height="48" viewBox="0 0 24 24" fill="#FBBF24" aria-hidden="true">
+                    <polygon points="12 2 15.1 8.3 22 9.3 17 14.1 18.2 21 12 17.8 5.8 21 7 14.1 2 9.3 8.9 8.3 12 2" />
+                  </svg>
+                  <span style="font-family: var(--font-mono); font-size: 0.72rem; font-weight: 800; color: #5CE1E6;">CLEARED</span>
+                </div>
+                <div class="cp-cube-face cp-cube-face--right">
+                  <span style="font-family: var(--font-pixel); font-size: 1.5rem; color: #5CE1E6;">100%</span>
+                  <span style="font-family: var(--font-mono); font-size: 0.7rem; color: var(--cp-gold-400);">PROUD</span>
+                </div>
+                <div class="cp-cube-face cp-cube-face--back">
+                  <span style="font-family: var(--font-pixel); font-size: 1.15rem; color: var(--cp-gold-400);">SELIA</span>
+                  <span style="font-family: var(--font-mono); font-size: 0.7rem; color: #5CE1E6;">GREAT JOB!</span>
+                </div>
+                <div class="cp-cube-face cp-cube-face--left">
+                  <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#FBBF24" stroke-width="2" aria-hidden="true">
+                    <polyline points="20 6 9 17 4 12" />
+                  </svg>
+                  <span style="font-family: var(--font-mono); font-size: 0.72rem; font-weight: 800; color: #5CE1E6;">BERES!</span>
+                </div>
+                <div class="cp-cube-face cp-cube-face--bottom"></div>
+              </div>
+            </div>
+          </div>
+          <span class="cp-cube-caption">[ KLIK KUBUS BUAT PUTAR ]</span>
+        </div>
+
+        <div class="cp-col-text">
+          <div class="cp-eyebrow stagger-1">
+            <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+              <circle cx="8" cy="8" r="7" fill="currentColor" />
+              <rect x="5" y="5.5" width="1.8" height="1.8" fill="#031014" />
+              <rect x="9.2" y="5.5" width="1.8" height="1.8" fill="#031014" />
+              <path d="M4.8 9.6c.8 1.5 2 2.2 3.2 2.2s2.4-.7 3.2-2.2" stroke="#031014" stroke-width="1.5" fill="none" />
+            </svg>
+            <span>MILESTONE UNLOCKED</span>
+          </div>
+
+          <div class="cp-pixel-stat stagger-2" data-pixel-stat="100%" aria-label="100%">100%</div>
+
+          <p class="cp-prose stagger-3">
+            Selamat ya akhirnya sempro-nya beres! I'm genuinely <span class="cp-tag">PROUD OF YOU</span>, dan terima kasih buat kamu sendiri yang udah berusaha banget sampai titik ini.
+          </p>
+
+          <!-- Exact Screenshot 1 Row of 5 Offset-Shadow Interactive Chips -->
+          <div class="cp-chip-row stagger-4" role="group" aria-label="Klik chip apresiasi">
+            <button type="button" class="cp-offset-chip is-active" data-reaction-chip>
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="#FBBF24" aria-hidden="true"><polygon points="12 2 15.1 8.3 22 9.3 17 14.1 18.2 21 12 17.8 5.8 21 7 14.1 2 9.3 8.9 8.3 12 2"/></svg>
+              <span class="chip-num">1</span>
+            </button>
+            <button type="button" class="cp-offset-chip" data-reaction-chip>
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#5CE1E6" stroke-width="2.5" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+              <span class="chip-num">2</span>
+            </button>
+            <button type="button" class="cp-offset-chip" data-reaction-chip>
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="#FB7185" aria-hidden="true"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+              <span class="chip-num">3</span>
+            </button>
+            <button type="button" class="cp-offset-chip" data-reaction-chip>
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="#FBBF24" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+              <span class="chip-num">4</span>
+            </button>
+            <button type="button" class="cp-offset-chip" data-reaction-chip>
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#67F2FA" stroke-width="2.2" aria-hidden="true"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
+              <span class="chip-num">5</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================================================================
+         SLIDE 2: ROAD TO SIDANG AKHIR (EXACT SCREENSHOT 3 SPLIT LAYOUT:
+         LEFT WIDE DISPLAY + RIGHT #1 / #2 / #3 CHAMFERED STACKED CARDS)
+         ================================================================== -->
+    <section class="cp-slide" data-slide="2" aria-label="Semangat menuju sidang akhir">
+      <div class="cp-split">
+        <div class="cp-col-text">
+          <div class="cp-eyebrow stagger-1">
+            <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+              <path d="M2 2h5v5H2V2zm7 0h5v5H9V2zM2 9h5v5H2V9zm7 3h5v2H9v-2z" />
+            </svg>
+            <span>ROAD TO SIDANG AKHIR</span>
+          </div>
+
+          <h2 class="cp-wide-title stagger-2">KEEP FIGHTING</h2>
+
+          <p class="cp-prose stagger-3">
+            Perjalanan masih ada beberapa langkah lagi menuju sidang akhir, jadi tetap semangat ya... kalau nanti capek atau buntu, istirahat sebentar nggak apa-apa, yang penting jangan berhenti. Keep fighting, <span class="cp-tag">YOU'VE GOT THIS!</span>
+          </p>
+        </div>
+
+        <div class="cp-col-visual stagger-3">
+          <div class="cp-rank-stack" role="group" aria-label="Tahapan perjalanan menuju sidang akhir">
+            <button type="button" class="cp-rank-card is-activated" data-quest-card>
+              <span class="cp-rank-badge">#1</span>
+              <div class="cp-rank-body">
+                <span class="cp-card-title">Sempro Beres!</span>
+                <div class="cp-card-stats">
+                  <span>✓ CLEARED</span>
+                  <span>★ MAX EFFORT</span>
+                </div>
+              </div>
+              <div class="cp-rank-thumb" aria-hidden="true">DONE</div>
+            </button>
+
+            <button type="button" class="cp-rank-card" id="rest-recharge-card" data-quest-card>
+              <span class="cp-rank-badge">#2</span>
+              <div class="cp-rank-body">
+                <span class="cp-card-title">Istirahat Sebentar</span>
+                <div class="cp-card-stats">
+                  <span id="rest-card-status">⚡ KLIK BUAT RECHARGE</span>
+                </div>
+              </div>
+              <div class="cp-rank-thumb" id="rest-card-thumb" aria-hidden="true">REST</div>
+            </button>
+
+            <button type="button" class="cp-rank-card" data-quest-card>
+              <span class="cp-rank-badge">#3</span>
+              <div class="cp-rank-body">
+                <span class="cp-card-title">Menuju Sidang Akhir</span>
+                <div class="cp-card-stats">
+                  <span>⚑ JANGAN BERHENTI</span>
+                </div>
+              </div>
+              <div class="cp-rank-thumb" aria-hidden="true">GOAL</div>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================================================================
+         SLIDE 3: DOA & DAILY BUFFS BUAT SELIA (PIXEL 24/7 + #1/#2/#3 BUFFS)
+         ================================================================== -->
+    <section class="cp-slide" data-slide="3" aria-label="Doa terbaik untuk Selia">
+      <div class="cp-split">
+        <div class="cp-col-text">
+          <div class="cp-eyebrow stagger-1">
+            <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+              <polygon points="8 0 10.2 5.8 16 8 10.2 10.2 8 16 5.8 10.2 0 8 5.8 5.8 8 0" />
+            </svg>
+            <span>PRAYERS &amp; DAILY BUFFS</span>
+          </div>
+
+          <div class="cp-pixel-stat stagger-2" data-pixel-stat="24/7" aria-label="24/7">24/7</div>
+
+          <p class="cp-prose stagger-3">
+            Tetap jaga kesehatan, jangan terlalu keras sama diri sendiri, dan nikmati prosesnya ya. I always pray that you achieve everything you're dreaming of and become the exact person you've always wanted to be. I wish you nothing but the best, Selia. You're doing amazing, <span class="cp-tag">KEEP SHINING!</span>
+          </p>
+        </div>
+
+        <div class="cp-col-visual stagger-3">
+          <div class="cp-rank-stack" role="group" aria-label="Klik untuk mengaktifkan buff doa">
+            <button type="button" class="cp-rank-card" data-buff-card>
+              <span class="cp-rank-badge">#1</span>
+              <div class="cp-rank-body">
+                <span class="cp-card-title">Tetap Jaga Kesehatan</span>
+                <div class="cp-card-stats"><span class="buff-state-text">+ TAP TO EQUIP BUFF</span></div>
+              </div>
+              <div class="cp-rank-thumb" aria-hidden="true">HP+</div>
+            </button>
+
+            <button type="button" class="cp-rank-card" data-buff-card>
+              <span class="cp-rank-badge">#2</span>
+              <div class="cp-rank-body">
+                <span class="cp-card-title">Be Gentle to Yourself</span>
+                <div class="cp-card-stats"><span class="buff-state-text">+ TAP TO EQUIP BUFF</span></div>
+              </div>
+              <div class="cp-rank-thumb" aria-hidden="true">CALM</div>
+            </button>
+
+            <button type="button" class="cp-rank-card" data-buff-card>
+              <span class="cp-rank-badge">#3</span>
+              <div class="cp-rank-body">
+                <span class="cp-card-title">Nikmati Prosesnya</span>
+                <div class="cp-card-stats"><span class="buff-state-text">+ TAP TO EQUIP BUFF</span></div>
+              </div>
+              <div class="cp-rank-thumb" aria-hidden="true">SHINE</div>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================================================================
+         SLIDE 4: FAV PERSON PINNED NOTE (EXACT SCREENSHOT 2 LAYOUT)
+         ================================================================== -->
+    <section class="cp-slide" data-slide="4" aria-label="Pesan penutup dari Akhtar">
+      <div class="cp-split">
+        <div class="cp-col-text">
+          <div class="cp-eyebrow stagger-1">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" />
+            </svg>
+            <span>PINNED BY AKHTAR</span>
+          </div>
+
+          <div class="cp-pixel-stat stagger-2" data-pixel-stat="#01" aria-label="#01">#01</div>
+
+          <p class="cp-prose stagger-3">
+            Banyak banget yang pengen aku sampein. You're still my <span class="cp-tag">FAV PERSON</span>, anw. Sukses terus buat kamu, aku, dan kita ya.
+          </p>
+
+          <div class="cp-chip-row stagger-4">
+            <button type="button" class="cp-action-btn" id="heart-pin-btn">
+              <span aria-hidden="true">♥</span>
+              <span id="heart-pin-label">SIMPAN PESAN</span>
+            </button>
+            <button type="button" class="cp-action-btn is-solid" id="goto-gift-btn">
+              <span>BUKA HADIAH</span>
+              <span aria-hidden="true">→</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="cp-col-visual stagger-3">
+          <button
+            type="button"
+            class="cp-profile-card"
+            id="fav-person-card"
+            title="Klik kartu Fav Person!"
+          >
+            <div class="cp-profile-chamber">
+              <span class="cp-monogram" style="font-size: 2.35rem;">SL × AK</span>
+              <span class="cp-chamber-sub" id="fav-card-chip">STILL MY FAV PERSON</span>
+            </div>
+            <div class="cp-profile-footer">
+              <span class="cp-card-title">Kamu, Aku, dan Kita</span>
+              <div class="cp-card-stats">
+                <span>♥ FAV #1</span>
+                <span>★ SUKSES TERUS</span>
+              </div>
+            </div>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================================================================
+         SLIDE 5: 1 KOTAK HADIAH -> "YOU GOT A MEDAL!"
+         ================================================================== -->
+    <section class="cp-slide" data-slide="5" aria-label="Kotak hadiah dan medali untuk Selia">
+      <!-- STATE A: 1 MYSTERY GIFT BOX -->
+      <div class="cp-gift-Center" id="gift-stage">
+        <div class="cp-eyebrow stagger-1">
+          <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+            <rect x="2" y="6" width="12" height="8" />
+            <rect x="1" y="3" width="14" height="2.5" />
+          </svg>
+          <span>FINAL CHECKPOINT DROP // 1 KOTAK HADIAH</span>
+        </div>
+
+        <h2 class="cp-wide-title stagger-2" style="margin-bottom: 4px;">SPECIAL GIFT</h2>
+
+        <button
+          type="button"
+          class="cp-gift-btn stagger-3"
+          id="gift-box-btn"
+          aria-label="Klik kotak hadiah 3 kali untuk membuka medali"
+        >
+          <div class="cp-gift-frame">
+            <div class="cp-gift-float">
+              <div class="cp-gift-svg-wrap" id="gift-svg-wrap">
+                <!-- Sharp Retro-Tech Discord Checkpoint Gift Box Vector -->
+                <svg width="152" height="152" viewBox="0 0 156 156" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                  <rect x="30" y="64" width="96" height="70" fill="#07222B" stroke="#5CE1E6" stroke-width="2" />
+                  <rect x="30" y="64" width="48" height="70" fill="rgba(92,225,230,0.07)" />
+                  <!-- Vertical & Horizontal Gold Ribbons -->
+                  <rect x="69" y="64" width="18" height="70" fill="#FBBF24" />
+                  <rect x="30" y="92" width="96" height="11" fill="#FBBF24" opacity="0.92" />
+                  <!-- Sharp Tag "SELIA" -->
+                  <g transform="translate(88, 72)">
+                    <rect x="0" y="0" width="42" height="17" fill="#03080B" stroke="#5CE1E6" stroke-width="1.4" />
+                    <text x="21" y="12" text-anchor="middle" fill="#5CE1E6" font-family="JetBrains Mono, monospace" font-size="8.5" font-weight="800">SELIA</text>
+                  </g>
+
+                  <!-- Box Lid + Pixel-Tech Ribbon Bow -->
+                  <g class="cp-gift-lid" id="gift-lid-group">
+                    <polygon points="78,44 50,28 46,42" fill="#5CE1E6" stroke="#F3F8FA" stroke-width="1.3" />
+                    <polygon points="78,44 106,28 110,42" fill="#5CE1E6" stroke="#F3F8FA" stroke-width="1.3" />
+                    <rect x="72" y="37" width="12" height="10" fill="#FBBF24" stroke="#FEF08A" stroke-width="1.3" />
+                    <rect x="24" y="44" width="108" height="20" fill="#0B3340" stroke="#67F2FA" stroke-width="2" />
+                    <rect x="68" y="44" width="20" height="20" fill="#FBBF24" />
+                  </g>
+                </svg>
+              </div>
+            </div>
+          </div>
+        </button>
+
+        <div class="cp-tap-hud stagger-4">
+          <span id="gift-prompt-text">TAP KOTAK 3X UNTUK MEMBUKA</span>
+          <span class="cp-tap-squares" aria-hidden="true">
+            <span class="cp-tap-sq" data-tap-sq="1"></span>
+            <span class="cp-tap-sq" data-tap-sq="2"></span>
+            <span class="cp-tap-sq" data-tap-sq="3"></span>
+          </span>
+        </div>
+      </div>
+
+      <!-- STATE B: "YOU GOT A MEDAL!" SPLIT CHECKPOINT REVEAL -->
+      <div class="cp-split visual-left cp-medal-split" id="medal-stage">
+        <div class="cp-col-visual">
+          <div class="cp-medal-showcase" id="medal-pedestal">
+            <span class="cp-medal-showcase-tag">MYTHIC #1</span>
+            <button
+              type="button"
+              class="cp-medal-tilt-btn"
+              id="medal-interactive-btn"
+              title="Gerakkan kursor atau klik medali!"
+              aria-label="Medali Sempro Selia. Klik untuk efek kilau."
+            >
+              <svg class="cp-medal-svg" id="medal-svg" viewBox="0 0 180 198" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <!-- Sharp Checkpoint Cyan & Gold Neck Ribbons -->
+                <path d="M52 10H82L96 74H68L52 10Z" fill="#0B3340" stroke="#5CE1E6" stroke-width="1.6" />
+                <path d="M128 10H98L84 74H112L128 10Z" fill="#124D5E" stroke="#5CE1E6" stroke-width="1.6" />
+                <path d="M63 10H71L85 74H77L63 10Z" fill="#FBBF24" />
+                <path d="M117 10H109L95 74H103L117 10Z" fill="#FBBF24" />
+
+                <!-- Metallic Clasp Bar -->
+                <rect x="72" y="68" width="36" height="10" fill="url(#mGoldRim)" stroke="#FEF08A" stroke-width="1.5" />
+
+                <!-- 12-Point Gold & Cyan Enamel Medal Crest -->
+                <g transform="translate(90, 128)">
+                  <polygon
+                    points="
+                      0,-58 14,-49 29,-50 36,-36 50,-29 49,-14
+                      58,0 49,14 50,29 36,36 29,50 14,49
+                      0,58 -14,49 -29,50 -36,36 -50,29 -49,14
+                      -58,0 -49,-14 -50,-29 -36,-36 -29,-50 -14,-49
+                    "
+                    fill="url(#mGoldRim)"
+                    stroke="#FEF08A"
+                    stroke-width="2"
+                  />
+                  <circle cx="0" cy="0" r="45" fill="url(#mGoldFace)" stroke="#B45309" stroke-width="2" />
+                  <circle cx="0" cy="0" r="37" fill="#051820" stroke="#5CE1E6" stroke-width="2" />
+                  <circle cx="0" cy="0" r="31.5" stroke="#FBBF24" stroke-width="1" stroke-dasharray="3 3" opacity="0.8" />
+
+                  <!-- Radiant Center Star -->
+                  <polygon
+                    points="0,-21 5.4,-7.5 19.8,-6.5 8.8,3 12.2,17.2 0,9.6 -12.2,17.2 -8.8,3 -19.8,-6.5 -5.4,-7.5"
+                    fill="url(#mStarGrad)"
+                    stroke="#FFFBEB"
+                    stroke-width="1.3"
+                  />
+
+                  <!-- Sharp Medal Plate "SEMPRO" -->
+                  <rect x="-28" y="13" width="56" height="14" fill="#03080B" stroke="#5CE1E6" stroke-width="1.3" />
+                  <text x="0" y="23" text-anchor="middle" fill="#67F2FA" font-family="JetBrains Mono, monospace" font-size="8.5" font-weight="800" letter-spacing="0.8">SEMPRO</text>
+
+                  <!-- Dynamic Specular Glare -->
+                  <ellipse id="medal-glare" cx="-12" cy="-14" rx="22" ry="10" transform="rotate(-32 -12 -14)" fill="rgba(255,255,255,0.22)" />
+                </g>
+
+                <defs>
+                  <linearGradient id="mGoldRim" x1="-55" y1="-55" x2="55" y2="55" gradientUnits="userSpaceOnUse">
+                    <stop offset="0%" stop-color="#FEF08A" />
+                    <stop offset="45%" stop-color="#FBBF24" />
+                    <stop offset="100%" stop-color="#B45309" />
+                  </linearGradient>
+                  <linearGradient id="mGoldFace" x1="-42" y1="-42" x2="42" y2="42" gradientUnits="userSpaceOnUse">
+                    <stop offset="0%" stop-color="#FDE68A" />
+                    <stop offset="60%" stop-color="#F59E0B" />
+                    <stop offset="100%" stop-color="#92400E" />
+                  </linearGradient>
+                  <linearGradient id="mStarGrad" x1="0" y1="-21" x2="0" y2="18" gradientUnits="userSpaceOnUse">
+                    <stop offset="0%" stop-color="#FFFFFF" />
+                    <stop offset="45%" stop-color="#FEF08A" />
+                    <stop offset="100%" stop-color="#F59E0B" />
+                  </linearGradient>
+                </defs>
+              </svg>
+            </button>
+            <span class="cp-medal-hint">[ HOVER &amp; KLIK MEDALI ]</span>
+          </div>
+        </div>
+
+        <div class="cp-col-text">
+          <div class="cp-eyebrow">
+            <svg viewBox="0 0 24 24" fill="#FBBF24" aria-hidden="true">
+              <polygon points="12 2 15.1 8.3 22 9.3 17 14.1 18.2 21 12 17.8 5.8 21 7 14.1 2 9.3 8.9 8.3 12 2" />
+            </svg>
+            <span>REWARD CLAIMED // SELIA</span>
+          </div>
+
+          <h2 class="cp-wide-title">YOU GOT A MEDAL!</h2>
+
+          <p class="cp-prose">
+            This <span class="cp-tag is-gold">SEMPRO CONQUEROR</span> medal is officially yours, Selia! Keren banget udah bisa bertahan dan berjuang sampai sejauh ini. Keep shining, jangan lupa jaga diri baik-baik, dan sukses terus buat kamu, aku, dan kita ya.
+          </p>
+
+          <div class="cp-chip-row">
+            <button type="button" class="cp-action-btn is-gold" id="open-letter-final-btn">
+              <span>✉ BACA SURAT LENGKAP</span>
+            </button>
+            <button type="button" class="cp-action-btn" id="replay-box-btn">
+              <span>↺ BUKA KOTAK LAGI</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ====================================================================
+       BOTTOM CORNER CHROME: [←] LEFT, DOT+ICON PAGINATION CENTER, [→] RIGHT
+       ==================================================================== -->
+  <footer class="cp-bottombar">
+    <button
+      type="button"
+      class="cp-sq-btn is-nav"
+      id="prev-btn"
+      disabled
+      aria-label="Slide sebelumnya"
+    >
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" aria-hidden="true">
+        <line x1="19" y1="12" x2="5" y2="12"></line>
+        <polyline points="11 18 5 12 11 6"></polyline>
+      </svg>
+    </button>
+
+    <nav class="cp-pagination" aria-label="Navigasi halaman Checkpoint">
+      <button type="button" class="cp-dot-btn is-active" data-goto="0" aria-label="Slide 1: Pembuka">
+        <span class="cp-dot-circle"></span>
+        <span class="cp-dot-icon" aria-hidden="true">
+          <svg viewBox="0 0 16 16" fill="currentColor"><path d="M2 2h5v5H2V2zm7 0h5v5H9V2zM2 9h5v5H2V9zm7 3h5v2H9v-2z"/></svg>
+        </span>
+      </button>
+
+      <button type="button" class="cp-dot-btn" data-goto="1" aria-label="Slide 2: Sempro Beres">
+        <span class="cp-dot-circle"></span>
+        <span class="cp-dot-icon" aria-hidden="true">
+          <svg viewBox="0 0 16 16" fill="currentColor">
+            <circle cx="8" cy="8" r="7" />
+            <rect x="5" y="5.5" width="1.8" height="1.8" fill="#031014" />
+            <rect x="9.2" y="5.5" width="1.8" height="1.8" fill="#031014" />
+            <path d="M4.8 9.6c.8 1.4 2 2.1 3.2 2.1s2.4-.7 3.2-2.1" stroke="#031014" stroke-width="1.4" fill="none" />
+          </svg>
+        </span>
+      </button>
+
+      <button type="button" class="cp-dot-btn" data-goto="2" aria-label="Slide 3: Menuju Sidang Akhir">
+        <span class="cp-dot-circle"></span>
+        <span class="cp-dot-icon" aria-hidden="true">
+          <svg viewBox="0 0 16 16" fill="currentColor"><rect x="2" y="2" width="12" height="12"/><rect x="5" y="5" width="6" height="6" fill="#031014"/></svg>
+        </span>
+      </button>
+
+      <button type="button" class="cp-dot-btn" data-goto="3" aria-label="Slide 4: Doa & Buff">
+        <span class="cp-dot-circle"></span>
+        <span class="cp-dot-icon" aria-hidden="true">
+          <svg viewBox="0 0 16 16" fill="currentColor"><polygon points="8 0 10.2 5.8 16 8 10.2 10.2 8 16 5.8 10.2 0 8 5.8 5.8 8 0"/></svg>
+        </span>
+      </button>
+
+      <button type="button" class="cp-dot-btn" data-goto="4" aria-label="Slide 5: Fav Person">
+        <span class="cp-dot-circle"></span>
+        <span class="cp-dot-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+        </span>
+      </button>
+
+      <button type="button" class="cp-dot-btn" data-goto="5" aria-label="Slide 6: Gift Box & Medali">
+        <span class="cp-dot-circle"></span>
+        <span class="cp-dot-icon" aria-hidden="true">
+          <svg viewBox="0 0 16 16" fill="currentColor"><rect x="2" y="6" width="12" height="8"/><rect x="1" y="3" width="14" height="2.4"/></svg>
+        </span>
+      </button>
+    </nav>
+
+    <button
+      type="button"
+      class="cp-sq-btn is-nav"
+      id="next-btn"
+      aria-label="Slide berikutnya"
+    >
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" aria-hidden="true">
+        <line x1="5" y1="12" x2="19" y2="12"></line>
+        <polyline points="13 6 19 12 13 18"></polyline>
+      </svg>
+    </button>
+  </footer>
+
+  <!-- ====================================================================
+       SHARP TERMINAL FULL LETTER OVERLAY (VERBATIM GREETING FROM AKHTAR)
+       ==================================================================== -->
+  <div class="cp-modal-backdrop" id="letter-modal" role="dialog" aria-modal="true" aria-labelledby="letter-modal-title">
+    <div class="cp-modal-box">
+      <div class="cp-modal-head">
+        <h2 class="cp-modal-title" id="letter-modal-title">// FULL MESSAGE FROM AKHTAR</h2>
+        <button type="button" class="cp-sq-btn" id="close-letter-btn" aria-label="Tutup pesan lengkap">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+
+      <div class="cp-modal-content">
+        <p class="cp-modal-salutation">Hai Selia.... ini Akhtar</p>
+
+        <p>
+          Selamat ya akhirnya sempro-nya beres! I'm genuinely proud of you, dan terima kasih buat kamu sendiri yang udah berusaha banget sampai titik ini. Perjalanan masih ada beberapa langkah lagi menuju sidang akhir, jadi tetap semangat ya... kalau nanti capek atau buntu, istirahat sebentar nggak apa-apa, yang penting jangan berhenti. Keep fighting, you've got this!
+        </p>
+
+        <p>
+          Tetap jaga kesehatan, jangan terlalu keras sama diri sendiri, dan nikmati prosesnya ya. I always pray that you achieve everything you're dreaming of and become the exact person you've always wanted to be. I wish you nothing but the best, Selia. You're doing amazing, keep shining!
+        </p>
+
+        <p>
+          Banyak banget yang pengen aku sampein. You're still my fav person, anw. Sukses terus buat kamu, aku, dan kita ya.
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <script src="./scripts/audio-fx.js"></script>
+  <script src="./scripts/dither-bg.js"></script>
+  <script src="./scripts/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,56 @@
+/* ==========================================================================
+   DISCORD CHECKPOINT AUTHENTIC UI TOKENS (MATCHING REFERENCE SCREENSHOTS)
+   Full-bleed dark petrol dither + Electric Cyan (#5CE1E6) + Sharp 0px UI
+   ========================================================================== */
+
+:root {
+  /* 1. PRIMITIVES */
+  --cp-void: #03080b;
+  --cp-obsidian: #050d11;
+  --cp-chamber-dark: #14171c;
+  --cp-petrol-950: #041318;
+  --cp-petrol-900: #07222b;
+  --cp-petrol-800: #0b3340;
+  --cp-petrol-700: #124d5e;
+
+  /* Signature Discord Checkpoint Electric Cyan */
+  --cp-cyan-bright: #67f2fa;
+  --cp-cyan-core: #5ce1e6;
+  --cp-cyan-prose: #63dbe4;
+  --cp-cyan-muted: #399ca6;
+  --cp-cyan-border: rgba(92, 225, 230, 0.52);
+  --cp-cyan-border-dim: rgba(92, 225, 230, 0.28);
+  --cp-cyan-fill: rgba(8, 40, 49, 0.64);
+  --cp-cyan-fill-hover: rgba(13, 60, 73, 0.82);
+
+  /* Medal Finale Gold Accents (harmonized with Checkpoint Cyan) */
+  --cp-gold-200: #fef08a;
+  --cp-gold-400: #fbbf24;
+  --cp-gold-600: #d97706;
+  --cp-rose-400: #fb7185;
+
+  --cp-white: #f3f8fa;
+  --cp-ink-dark: #031014;
+
+  /* Typography Matching Reference Screenshots:
+     - Silkscreen: 8-bit stepped pixel numbers ("174", "154")
+     - Archivo Black: wide heavy display headlines ("SERVERS")
+     - JetBrains Mono: eyebrow labels, #1 tags, chamfered badges, stats
+     - Plus Jakarta Sans: smooth cyan narrative copy & white card titles */
+  --font-pixel: 'Silkscreen', 'Courier New', monospace;
+  --font-wide: 'Archivo Black', 'Impact', sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, 'Cascadia Code', monospace;
+  --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+
+  /* Calibrated "Bounce Tipis" Spring Physics */
+  --spring-whisper: cubic-bezier(0.22, 1.13, 0.36, 1);
+  --spring-tactile: cubic-bezier(0.32, 1.28, 0.58, 1);
+  --spring-reward: cubic-bezier(0.26, 1.34, 0.46, 1);
+  --ease-out-crisp: cubic-bezier(0.16, 1, 0.3, 1);
+
+  --dur-press: 85ms;
+  --dur-exit: 140ms;
+  --dur-micro: 230ms;
+  --dur-enter: 410ms;
+  --dur-reward: 620ms;
+}
