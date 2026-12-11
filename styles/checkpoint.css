@@ -384,11 +384,17 @@ body {
   align-items: center;
   gap: 8px;
   font-family: var(--font-mono);
-  font-size: 0.8rem;
+  font-size: clamp(0.7rem, 2.7vw, 0.8rem);
   font-weight: 800;
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--cp-cyan-core);
+  white-space: nowrap;
+}
+
+.cp-gift-Center .cp-eyebrow,
+.cp-split.is-centered .cp-eyebrow {
+  justify-content: center;
 }
 
 .cp-eyebrow svg {
@@ -1170,15 +1176,16 @@ body {
 .cp-tap-hud {
   display: inline-flex;
   align-items: center;
-  gap: 12px;
+  gap: 10px;
   padding: 8px 14px;
   border: 1px solid var(--cp-cyan-border);
   background: var(--cp-obsidian);
   box-shadow: 3px 3px 0 var(--cp-cyan-core);
   font-family: var(--font-mono);
-  font-size: 0.8rem;
+  font-size: clamp(0.7rem, 2.6vw, 0.8rem);
   font-weight: 700;
   color: var(--cp-cyan-core);
+  white-space: nowrap;
 }
 
 .cp-tap-squares {
